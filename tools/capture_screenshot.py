@@ -20,7 +20,7 @@ except ImportError:
 FRAME_MAGIC = b"PNG1"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 DEFAULT_BAUD = 115200
-DEFAULT_TIMEOUT = 15.0
+DEFAULT_TIMEOUT = 45.0
 DEFAULT_MAX_BYTES = 8 * 1024 * 1024
 
 
@@ -116,7 +116,12 @@ def parse_args() -> argparse.Namespace:
         default="s\n",
         help="Request sent to the sketch (default: 's' followed by newline)",
     )
-    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=DEFAULT_TIMEOUT,
+        help="Seconds to wait for the complete PNG frame (default: 45)",
+    )
     parser.add_argument(
         "--boot-delay",
         type=float,
