@@ -47,8 +47,13 @@ The response frame is:
 PNG1 + 4-byte little-endian PNG length + PNG data
 ```
 
-The library sends no response when the display cannot be read or PNG
-allocation fails. Applications can report those failures separately.
+The library uses M5GFX's compressed PNG encoder when it can allocate the
+complete image. If that allocation fails, it falls back to a low-memory PNG
+encoder that reads and sends one display row at a time. This fallback uses
+uncompressed DEFLATE blocks, so transmission can take longer on slower serial
+connections. No PNG frame is sent if the display cannot be read or row-buffer
+allocation fails; `handleScreenshotRequest()` reports these failures as
+`SCREENSHOT_ERROR`.
 
 ## Host receiver
 
@@ -61,5 +66,6 @@ python3 tools/capture_screenshot.py --port /dev/ttyACM0 --output screen.png
 ```
 
 The receiver ignores human-readable serial output before the `PNG1` marker,
-validates the PNG signature, limits the default payload to 8 MiB, and writes
-through a temporary file before replacing the output.
+validates the PNG signature, limits the default payload to 8 MiB, allows 45
+seconds for slower uncompressed transfers, and writes through a temporary file
+before replacing the output.

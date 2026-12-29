@@ -22,7 +22,8 @@ public:
    * @brief Capture the complete display and send it over the configured stream.
    *
    * The frame format is `PNG1`, a 32-bit little-endian payload length, and the
-   * PNG payload. The display's temporary PNG buffer is released before return.
+   * PNG payload. If M5GFX cannot allocate its compressed PNG buffer, the image
+   * is sent using a low-memory, uncompressed PNG encoding.
    *
    * @param display Display to capture.
    * @return true if the image was captured and written successfully.
@@ -41,6 +42,7 @@ public:
 
 private:
   bool _write(const uint8_t* data, size_t length);
+  bool _captureAndSendUncompressed(M5GFX& display);
 
   Stream& _output;
 };
